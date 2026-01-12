@@ -6,6 +6,7 @@ const App = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [activeSection, setActiveSection] = useState('home');
 
   const slides = [
     {
@@ -33,14 +34,42 @@ const App = () => {
     return () => clearInterval(timer);
   }, [slides.length]);
 
-  // Handle scroll effect for navbar
+  // Handle scroll effect for navbar and section tracking
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
+
+      // Track active section
+      const sections = ['home', 'experiences', 'about', 'gallery', 'register'];
+      const current = sections.find(section => {
+        const element = document.getElementById(section);
+        if (element) {
+          const rect = element.getBoundingClientRect();
+          // Check if the section is roughly in the middle of the viewport
+          return rect.top <= 150 && rect.bottom >= 150;
+        }
+        return false;
+      });
+
+      if (current) {
+        setActiveSection(current);
+      }
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const handleScrollToggle = () => {
+    const scrollHeight = document.documentElement.scrollHeight;
+    const windowHeight = window.innerHeight;
+    const currentScroll = window.scrollY;
+
+    if (currentScroll < (scrollHeight - windowHeight) / 2) {
+      window.scrollTo({ top: scrollHeight, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const customStyles = `
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
@@ -109,14 +138,54 @@ const App = () => {
   ];
 
   const galleryItems = [
-    { name: "Sikkim", img: "/assets/sikkim.jpg" },
-    { name: "Arunachal Pradesh", img: "/assets/arunachalPradesh.jpg" },
-    { name: "Meghalaya", img: "/assets/meghalaya.jpg" },
-    { name: "Assam", img: "/assets/assam.jpg" },
-    { name: "Nagaland", img: "/assets/nagaland.jpg" },
-    { name: "Manipur", img: "/assets/manipur.jpg" },
-    { name: "Mizoram", img: "/assets/mizoram.jpg" },
-    { name: "Tripura", img: "/assets/tripura.jpg" },
+    { 
+      name: "Sikkim", 
+      img: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&q=80&w=1000",
+      description: "Gurudongmar Lake"
+    },
+    { 
+      name: "Arunachal Pradesh", 
+      img: "https://media.gettyimages.com/id/93000167/photo/the-chimmey-monastery-visited-by-tibetan-spritual-leader-the-dalai-lama-is-seen-in-tawang-in.jpg?s=612x612&w=0&k=20&c=hwHaVHpwrSdf6IoZdmVba2uqXVZhqHI-ZTXITwco4uc=",
+      description: "Tawang Monastery"
+    },
+    { 
+      name: "Meghalaya", 
+      img: "https://media.gettyimages.com/id/640375354/photo/living-root-bridge.jpg?s=612x612&w=0&k=20&c=s5PXlMGcEnBLPSBJPYec9HgJ9UrXdIcYH2A4TyJDAi4=",
+      description: "Living Root Bridge"
+    },
+    { 
+      name: "Assam", 
+      img: "https://media.gettyimages.com/id/1211749825/photo/tea-garden-against-foggy-mountains.jpg?s=612x612&w=0&k=20&c=rJnn7_jHZqprvI2bT65PH55_4Fy5ae_LUH3-ZL-DFQQ=",
+      description: "Tea Gardens of Upper Assam"
+    },
+    { 
+      name: "Nagaland", 
+      img: "https://t3.ftcdn.net/jpg/04/32/18/42/240_F_432184207_8FwHrrkZCGMjzMnWcduYdOQ1cfKfeDAc.jpg",
+      description: "Surreal Dzukou Valley"
+    },
+    { 
+      name: "Manipur", 
+      img: "https://media.gettyimages.com/id/92601889/photo/lok-tak-lake-manipur-india.jpg?s=612x612&w=0&k=20&c=mwKZefC6lZemTv8mkNwJpCWFbaxmcK6NFG_KY0Y7I2U=",
+      description: "Loktak Floating Lake"
+    },
+    { 
+      name: "Mizoram", 
+      img: "https://media.gettyimages.com/id/1358995355/photo/high-angle-view-of-buildings-in-city-against-sky-aizawl-mizoram-india.jpg?s=612x612&w=0&k=20&c=wRZ_4NjKodiYS-ggyqk-4OZ63paDL3i1x1lSmUnIYYk=",
+      description: "The Hills of Aizawl"
+    },
+    { 
+      name: "Tripura", 
+      img: "https://media.gettyimages.com/id/982596224/photo/ujjayanta-palace.jpg?s=612x612&w=0&k=20&c=mr_Z8gKhDZIJFlv6E_1GU7WDZKrLpL7QpD1UHfe-Zcs=",
+      description: "Ujjayanta Palace"
+    },
+  ];
+
+  const navItems = [
+    { name: 'Home', id: 'home' },
+    { name: 'Circuits', id: 'experiences' },
+    { name: 'About', id: 'about' },
+    { name: 'Gallery', id: 'gallery' },
+    { name: 'Register', id: 'register' }
   ];
 
   return (
@@ -124,22 +193,61 @@ const App = () => {
       <style>{customStyles}</style>
 
       {/* Navigation */}
-      <nav className={`fixed top-0 w-full z-50 border-b-2 transition-all duration-300 ${scrolled ? 'bg-gray border-emerald-700 backdrop-blur-md' : 'bg-transparent border-transparent'}`}>
+      <nav className={`fixed top-0 w-full z-50 border-b-2 transition-all duration-300 ${scrolled ? 'bg-white/90 border-emerald-700 backdrop-blur-md' : 'bg-transparent border-transparent'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <a href="#home" className={`font-display font-bold text-xl tracking-wide transition-colors ${scrolled ? 'text-gray-900' : 'text-white'}`}>
-              NORTHEAST<span className="text-[rgb(16,123,79)]">ONWHEELS</span>
+            <a href="#home" className="group relative flex items-center justify-center py-2 px-4 transition-transform active:scale-95">
+              <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none">
+                <svg 
+                  viewBox="0 0 100 100" 
+                  className={`w-16 h-16 opacity-30 transition-all duration-500 group-hover:rotate-90 group-hover:opacity-20 ${scrolled ? 'text-gray-900' : 'text-white'}`}
+                >
+                  <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="2" fill="none" strokeDasharray="8 4" />
+                  <circle cx="50" cy="50" r="30" stroke="currentColor" strokeWidth="1" fill="none" />
+                  <path d="M50 5 L50 95 M5 50 L95 50 M18 18 L82 82 M18 82 L82 18" stroke="currentColor" strokeWidth="0.5" />
+                </svg>
+              </div>
+
+              <div className="relative z-10 flex flex-col items-center">
+                <span className={`font-display font-black text-xl tracking-[0.1em] transition-colors duration-300 ${scrolled ? 'text-gray-900' : 'text-white'}`}>
+                  NORTH<span className="text-[rgb(16,123,79)]">EAST</span>
+                </span>
+                <div className="flex items-center gap-2 w-full">
+                  <div className={`h-[1px] flex-grow transition-colors ${scrolled ? 'bg-gray-300' : 'bg-white/30'}`}></div>
+                  <span className={`text-[10px] font-bold uppercase tracking-[0.3em] transition-colors ${scrolled ? 'text-gray-500' : 'text-white/80'}`}>
+                    On Wheels
+                  </span>
+                  <div className={`h-[1px] flex-grow transition-colors ${scrolled ? 'bg-gray-300' : 'bg-white/30'}`}></div>
+                </div>
+              </div>
             </a>
             
             <ul className="hidden md:flex items-center gap-8">
-              {['Home', 'Circuits', 'About', 'Gallery', 'Register'].map((item) => (
-                <li key={item}>
-                  <a href={`#${item.toLowerCase() === 'circuits' ? 'experiences' : item.toLowerCase()}`} 
-                     className={`font-display text-sm font-semibold uppercase tracking-wider hover:text-[rgb(16,123,79)] transition-colors ${scrolled ? 'text-emerald-700' : 'text-white'}`}>
-                    {item}
-                  </a>
-                </li>
-              ))}
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <li key={item.name}>
+                    <a 
+                      href={`#${item.id}`} 
+                      className={`relative font-display text-sm font-semibold uppercase tracking-wider transition-colors duration-300 py-1 ${
+                        isActive 
+                          ? 'text-[rgb(16,123,79)]' 
+                          : scrolled ? 'text-gray-600 hover:text-[rgb(16,123,79)]' : 'text-white/80 hover:text-white'
+                      }`}
+                    >
+                      {item.name}
+                      {isActive && (
+                        <motion.div 
+                          layoutId="activeNav"
+                          className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[rgb(16,123,79)] rounded-full"
+                          initial={false}
+                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        />
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
 
             <button 
@@ -154,14 +262,14 @@ const App = () => {
         {/* Mobile Menu */}
         {isMenuOpen && (
           <div className="md:hidden bg-white border-b border-emerald-700/20 p-4 space-y-4">
-            {['Home', 'Circuits', 'About', 'Gallery', 'Register'].map((item) => (
+            {navItems.map((item) => (
               <a 
-                key={item}
-                href={`#${item.toLowerCase() === 'circuits' ? 'experiences' : item.toLowerCase()}`}
-                className="block font-display text-sm font-semibold uppercase tracking-wider text-gray-800 hover:text-[rgb(16,123,79)]"
+                key={item.name}
+                href={`#${item.id}`}
+                className={`block font-display text-sm font-semibold uppercase tracking-wider ${activeSection === item.id ? 'text-[rgb(16,123,79)]' : 'text-gray-800'}`}
                 onClick={() => setIsMenuOpen(false)}
               >
-                {item}
+                {item.name}
               </a>
             ))}
           </div>
@@ -170,7 +278,6 @@ const App = () => {
 
       {/* Hero Section with Carousel */}
       <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
-        {/* Background Animation */}
         <div className="absolute inset-0">
           <AnimatePresence mode="wait">
             <motion.div
@@ -181,7 +288,6 @@ const App = () => {
               transition={{ duration: 1.5 }}
               className="absolute inset-0"
             >
-              {/* Added grayscale filter to the carousel images */}
               <img 
                 alt={`Northeast expedition`} 
                 className="w-full h-full object-cover grayscale-[40%]" 
@@ -192,7 +298,6 @@ const App = () => {
           </AnimatePresence>
         </div>
         
-        {/* Global Overlays */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-white/10 pointer-events-none"></div>
         <div className="absolute inset-0 bg-gradient-to-r from-[rgb(16,123,79)]/20 to-transparent pointer-events-none"></div>
 
@@ -210,7 +315,6 @@ const App = () => {
             April 2026
           </p>
 
-          {/* Syncronized Text Animation (Y-axis bottom-to-top) */}
           <div className="h-[260px] sm:h-[220px] md:h-[280px] flex flex-col items-center justify-start overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
@@ -234,7 +338,6 @@ const App = () => {
             Register Now <ChevronRight size={20} />
           </a>
 
-          {/* Indicators / Dots */}
           <div className="flex justify-center gap-3 mt-8">
             {slides.map((_, index) => (
               <button 
@@ -245,13 +348,35 @@ const App = () => {
             ))}
           </div>
         </div>
-
-        <div className="absolute bottom-8 right-1/12 -translate-x-1/2 animate-bounce pointer-events-none">
-          <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
-            <div className="w-1.5 h-3 bg-[rgb(16,123,79)] rounded-full mt-2"></div>
-          </div>
-        </div>
       </section>
+
+      {/* STICKY MOUSE INDICATOR - Always visible & Functional */}
+      <motion.div 
+        onClick={handleScrollToggle}
+        className="fixed bottom-8 right-8 cursor-pointer z-[60] group flex flex-col items-center"
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.95 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+      >
+        <div className={`w-6 h-10 border-2 rounded-full flex justify-center p-1.5 transition-all duration-300 ${scrolled ? 'border-[rgb(16,123,79)] bg-white/80 shadow-lg' : 'border-white/50 bg-black/20'} backdrop-blur-sm`}>
+          <motion.div 
+            animate={{ 
+              y: [0, 15, 0],
+              opacity: [1, 0.5, 1]
+            }}
+            transition={{ 
+              duration: 2, 
+              repeat: Infinity, 
+              ease: "easeInOut" 
+            }}
+            className="w-1.5 h-2.5 bg-[rgb(16,123,79)] rounded-full"
+          />
+        </div>
+        <div className={`mt-2 px-2 py-0.5 rounded text-[8px] font-bold uppercase tracking-widest transition-all duration-300 ${scrolled ? 'text-[rgb(16,123,79)] bg-white/80' : 'text-white/40 bg-black/20'} backdrop-blur-sm`}>
+          {activeSection === 'register' ? 'To Top' : 'To Bottom'}
+        </div>
+      </motion.div>
 
       {/* Circuits Section */}
       <section id="experiences" className="py-20 sm:py-32 bg-white">
@@ -366,10 +491,11 @@ const App = () => {
             {galleryItems.map((item, i) => (
               <div key={i} className="relative aspect-[4/3] rounded-xl overflow-hidden group cursor-pointer shadow-md">
                 <img alt={item.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src={item.img} />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                 <div className="absolute inset-0 border-2 border-[rgb(16,123,79)]/20 rounded-xl group-hover:border-[rgb(16,123,79)] transition-colors"></div>
                 <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <p className="font-display text-lg font-bold text-white uppercase tracking-wide">{item.name}</p>
+                  <p className="font-display text-lg font-bold text-white uppercase tracking-wide leading-tight">{item.name}</p>
+                  <p className="font-display text-[10px] text-emerald-400 uppercase tracking-widest font-semibold opacity-0 group-hover:opacity-100 transition-opacity">{item.description}</p>
                 </div>
               </div>
             ))}
